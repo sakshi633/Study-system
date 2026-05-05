@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyMind AI — Your Intelligent Learning Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c14;
+  --bg2: #0d1220;
+  --bg3: #111827;
+  --surface: #141d2e;
+  --surface2: #1a2540;
+  --border: rgba(99,179,237,0.12);
+  --border2: rgba(99,179,237,0.22);
+  --teal: #2dd4bf;
+  --teal2: #5eead4;
+  --purple: #a78bfa;
+  --purple2: #c4b5fd;
+  --amber: #fbbf24;
+  --rose: #fb7185;
+  --green: #34d399;
+  --blue: #60a5fa;
+  --text: #f0f4ff;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 { font-family: 'Syne', sans-serif; font-weight: 700; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(8,12,20,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.nav-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-brand .logo-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--teal), var(--purple));
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.nav-tabs {
+  display: flex; gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50px; padding: 4px;
+}
+
+.nav-tab {
+  padding: 6px 14px; border-radius: 50px; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  border: none; background: transparent;
+  transition: all 0.2s; white-space: nowrap;
+}
+
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { background: var(--surface2); color: var(--teal); }
+
+.nav-right { display: flex; align-items: center; gap: 12px; }
+
+.streak-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(251,191,36,0.12);
+  border: 1px solid rgba(251,191,36,0.25);
+  color: var(--amber);
+  padding: 5px 12px; border-radius: 50px;
+  font-size: 13px; font-weight: 500;
+}
+
+/* PAGES */
+.page { display: none; padding: 80px 0 40px; min-height: 100vh; }
+.page.active { display: block; }
+
+/* HERO */
+.hero {
+  min-height: calc(100vh - 64px);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 60px 2rem 40px;
+  position: relative; overflow: hidden;
+}
+
+.hero-orb {
+  position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none;
+}
+.hero-orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(45,212,191,0.15), transparent 70%);
+  top: -100px; left: -100px;
+  animation: floatOrb 8s ease-in-out infinite;
+}
+.hero-orb-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(167,139,250,0.12), transparent 70%);
+  bottom: -50px; right: -50px;
+  animation: floatOrb 10s ease-in-out infinite reverse;
+}
+
+@keyframes floatOrb {
+  0%, 100% { transform: translate(0,0); }
+  50% { transform: translate(30px, 30px); }
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(45,212,191,0.1);
+  border: 1px solid rgba(45,212,191,0.25);
+  color: var(--teal); padding: 7px 16px; border-radius: 50px;
+  font-size: 13px; font-weight: 500; margin-bottom: 28px;
+}
+
+.hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); animation: pulse 2s ease-in-out infinite; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.hero h1 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1.1;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, #ffffff 0%, var(--teal2) 50%, var(--purple2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.hero p {
+  font-size: 1.05rem; color: var(--text2); max-width: 560px; margin: 0 auto 36px;
+}
+
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--teal), #0d9488);
+  color: #fff; border: none; padding: 12px 26px;
+  border-radius: 50px; font-weight: 600; font-size: 14px;
+  cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  box-shadow: 0 4px 20px rgba(45,212,191,0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(45,212,191,0.4); }
+
+.btn-secondary {
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border2);
+  padding: 12px 26px; border-radius: 50px;
+  font-weight: 500; font-size: 14px; cursor: pointer;
+  transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+}
+.btn-secondary:hover { background: var(--surface2); border-color: var(--teal); color: var(--teal); }
+
+.hero-stats {
+  display: flex; gap: 32px; margin-top: 56px;
+  padding-top: 32px; border-top: 1px solid var(--border);
+  flex-wrap: wrap; justify-content: center;
+}
+
+.hero-stat-val { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--teal); }
+.hero-stat-label { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+.features-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px; margin-top: 48px; max-width: 900px; width: 100%;
+}
+
+.feature-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  text-align: left; cursor: pointer;
+  transition: all 0.25s;
+}
+
+.feature-card:hover {
+  border-color: var(--border2);
+  background: var(--surface2);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.feature-icon {
+  width: 42px; height: 42px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 12px;
+}
+
+.feature-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.feature-card p { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+/* SECTIONS */
+.section { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+.section-header { margin-bottom: 24px; }
+.section-title { font-size: 1.5rem; margin-bottom: 6px; }
+.section-sub { color: var(--text2); font-size: 14px; }
+
+/* CARD */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+}
+
+.card + .card { margin-top: 16px; }
+
+/* AI CHAT */
+.chat-container {
+  display: flex; flex-direction: column;
+  height: calc(100vh - 200px); min-height: 500px;
+}
+
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.msg { display: flex; gap: 10px; max-width: 85%; }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+.msg-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0; margin-top: 4px;
+}
+
+.msg.ai .msg-avatar { background: linear-gradient(135deg, var(--teal), var(--purple)); }
+.msg.user .msg-avatar { background: var(--surface2); border: 1px solid var(--border2); }
+
+.msg-bubble {
+  padding: 12px 16px; border-radius: 16px; font-size: 14px; line-height: 1.6;
+}
+.msg.ai .msg-bubble {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-top-left-radius: 4px;
+}
+.msg.user .msg-bubble {
+  background: linear-gradient(135deg, rgba(45,212,191,0.2), rgba(167,139,250,0.2));
+  border: 1px solid rgba(45,212,191,0.25);
+  border-top-right-radius: 4px;
+}
+
+.chat-input-row {
+  display: flex; gap: 10px; padding: 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.chat-input {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 24px; padding: 10px 18px;
+  color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif;
+  resize: none; outline: none; line-height: 1.5;
+}
+.chat-input:focus { border-color: var(--teal); }
+
+.chat-send {
+  width: 42px; height: 42px; background: var(--teal);
+  border: none; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; transition: all 0.2s; flex-shrink: 0;
+}
+.chat-send:hover { background: var(--teal2); transform: scale(1.05); }
+.chat-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.quick-topics {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 8px 16px;
+}
+
+.quick-topic {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text2); padding: 6px 12px; border-radius: 20px;
+  font-size: 12px; cursor: pointer; transition: all 0.2s;
+}
+.quick-topic:hover { border-color: var(--teal); color: var(--teal); background: rgba(45,212,191,0.08); }
+
+.typing-dots { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+.typing-dots span {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--teal2);
+  animation: typingDot 1.4s ease-in-out infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingDot {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* STUDY PLANNER */
+.planner-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-label { font-size: 13px; color: var(--text2); font-weight: 500; }
+.form-input, .form-select, .form-textarea {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif;
+  outline: none; transition: border-color 0.2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--teal); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-select option { background: var(--bg2); }
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg3); color: var(--text2);
+  transition: all 0.2s;
+}
+.tag.selected { background: rgba(45,212,191,0.15); border-color: var(--teal); color: var(--teal); }
+
+/* QUIZ */
+.quiz-setup { display: flex; flex-direction: column; gap: 16px; }
+.quiz-card {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 24px;
+}
+.question-text { font-size: 1rem; font-weight: 500; margin-bottom: 20px; line-height: 1.6; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 16px;
+  cursor: pointer; transition: all 0.2s; font-size: 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.option:hover { border-color: var(--teal); background: rgba(45,212,191,0.06); }
+.option.correct { border-color: var(--green); background: rgba(52,211,153,0.1); color: var(--green); }
+.option.wrong { border-color: var(--rose); background: rgba(251,113,133,0.1); color: var(--rose); }
+.option-letter {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; flex-shrink: 0;
+}
+.quiz-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.progress-bar { flex: 1; height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--purple)); border-radius: 2px; transition: width 0.4s; }
+
+/* POMODORO */
+.timer-display {
+  text-align: center; padding: 40px 20px;
+}
+.timer-ring { position: relative; display: inline-block; }
+.timer-svg { transform: rotate(-90deg); }
+.timer-circle-bg { fill: none; stroke: var(--surface2); stroke-width: 8; }
+.timer-circle { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.timer-text {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  text-align: center;
+}
+.timer-time { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; }
+.timer-label { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.timer-controls { display: flex; gap: 12px; justify-content: center; margin-top: 24px; }
+.timer-btn {
+  padding: 10px 24px; border-radius: 50px; border: 1px solid var(--border2);
+  font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.timer-btn.start { background: var(--teal); color: #fff; border-color: var(--teal); }
+.timer-btn.reset { background: transparent; color: var(--text2); }
+.timer-btn:hover { transform: translateY(-2px); }
+.timer-modes { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; }
+.timer-mode {
+  padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border);
+  font-size: 12px; cursor: pointer; transition: all 0.2s; color: var(--text2);
+  background: transparent;
+}
+.timer-mode.active { background: rgba(45,212,191,0.15); border-color: var(--teal); color: var(--teal); }
+
+/* DASHBOARD */
+.dashboard-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px;
+}
+.stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.stat-value { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; }
+.stat-change { font-size: 11px; margin-top: 4px; }
+.stat-change.up { color: var(--green); }
+.stat-change.down { color: var(--rose); }
+
+.subject-list { display: flex; flex-direction: column; gap: 12px; }
+.subject-row { display: flex; align-items: center; gap: 12px; }
+.subject-name { font-size: 13px; font-weight: 500; min-width: 100px; }
+.subject-bar { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.subject-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+.subject-pct { font-size: 12px; color: var(--text2); min-width: 36px; text-align: right; }
+
+/* GOALS */
+.goals-list { display: flex; flex-direction: column; gap: 12px; }
+.goal-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.goal-check {
+  width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border2);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  flex-shrink: 0; margin-top: 2px; transition: all 0.2s;
+}
+.goal-check.done { background: var(--green); border-color: var(--green); }
+.goal-info { flex: 1; }
+.goal-title { font-weight: 500; font-size: 14px; }
+.goal-deadline { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.goal-progress-wrap { margin-top: 8px; height: 4px; background: var(--surface2); border-radius: 2px; }
+.goal-progress { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--teal), var(--purple)); }
+
+/* RESOURCES */
+.resources-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.resource-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+  cursor: pointer; transition: all 0.25s;
+}
+.resource-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: var(--shadow); }
+.resource-type {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.5px;
+  padding: 3px 8px; border-radius: 20px; display: inline-block; margin-bottom: 10px;
+}
+.resource-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.resource-card p { font-size: 11px; color: var(--text2); }
+
+/* NOTES SUMMARIZER */
+.notes-area { position: relative; }
+.notes-input {
+  width: 100%; min-height: 200px; background: var(--bg3);
+  border: 1px solid var(--border2); border-radius: var(--radius);
+  padding: 16px; color: var(--text); font-size: 14px;
+  font-family: 'DM Sans', sans-serif; resize: vertical; outline: none;
+  line-height: 1.7; transition: border-color 0.2s;
+}
+.notes-input:focus { border-color: var(--teal); }
+.summary-output {
+  background: rgba(45,212,191,0.06); border: 1px solid rgba(45,212,191,0.2);
+  border-radius: var(--radius); padding: 20px; margin-top: 16px;
+  display: none;
+}
+.summary-output.visible { display: block; }
+
+/* LEARNING STYLE */
+.ls-question { margin-bottom: 24px; }
+.ls-question-text { font-weight: 500; margin-bottom: 14px; font-size: 14px; }
+.ls-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ls-option {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px;
+  cursor: pointer; transition: all 0.2s; font-size: 13px; line-height: 1.5;
+}
+.ls-option:hover { border-color: var(--purple); background: rgba(167,139,250,0.06); }
+.ls-option.selected { border-color: var(--purple); background: rgba(167,139,250,0.12); color: var(--purple2); }
+.ls-result {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 24px; text-align: center; display: none;
+}
+.ls-result.visible { display: block; }
+.ls-result-type {
+  font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--purple), var(--teal));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+/* LOADING */
+.loading-spinner {
+  display: inline-block; width: 18px; height: 18px;
+  border: 2px solid rgba(45,212,191,0.3); border-top-color: var(--teal);
+  border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* STREAKS */
+.streak-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+.streak-day {
+  width: 32px; height: 32px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 500;
+}
+.streak-day.done { background: rgba(45,212,191,0.25); border: 1px solid rgba(45,212,191,0.4); color: var(--teal); }
+.streak-day.missed { background: var(--surface); border: 1px solid var(--border); color: var(--text3); }
+.streak-day.today { background: rgba(45,212,191,0.4); border: 1.5px solid var(--teal); color: var(--teal2); }
+
+/* FLASH CARDS */
+.flashcard-scene { perspective: 1000px; }
+.flashcard {
+  width: 100%; height: 220px; cursor: pointer;
+  transform-style: preserve-3d; transition: transform 0.6s;
+  position: relative;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+.flashcard-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 24px; text-align: center;
+}
+.flashcard-face.back { transform: rotateY(180deg); background: linear-gradient(135deg, rgba(45,212,191,0.1), rgba(167,139,250,0.1)); }
+.flashcard-label { position: absolute; top: 12px; left: 16px; font-size: 10px; color: var(--text3); letter-spacing: 0.5px; }
+.fc-nav { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+.fc-btn {
+  padding: 7px 18px; border-radius: 20px; border: 1px solid var(--border2);
+  color: var(--text2); background: transparent; cursor: pointer; font-size: 13px;
+  transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+}
+.fc-btn:hover { border-color: var(--teal); color: var(--teal); }
+.fc-btn.knew { border-color: var(--green); color: var(--green); }
+.fc-btn.knew:hover { background: rgba(52,211,153,0.1); }
+.fc-btn.didnt { border-color: var(--rose); color: var(--rose); }
+.fc-btn.didnt:hover { background: rgba(251,113,133,0.1); }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface2); border: 1px solid var(--teal);
+  color: var(--teal); padding: 12px 20px; border-radius: var(--radius);
+  font-size: 13px; z-index: 9999; transform: translateY(100px); opacity: 0;
+  transition: all 0.3s; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* UTILITIES */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.text-teal { color: var(--teal); }
+.text-purple { color: var(--purple); }
+.text-amber { color: var(--amber); }
+.text-muted { color: var(--text2); }
+.small { font-size: 12px; }
+.bold { font-weight: 600; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-center { display: flex; align-items: center; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 10px; font-size: 11px; color: var(--text2);
+}
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+@media (max-width: 640px) {
+  .planner-form, .grid-2, .ls-options { grid-template-columns: 1fr; }
+  .nav-tabs { display: none; }
+  .hero h1 { font-size: 2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#" onclick="showPage('home')">
+    <div class="logo-icon">🧠</div>
+    StudyMind AI
+  </a>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('home')">Home</button>
+    <button class="nav-tab" onclick="showPage('ai-tutor')">AI Tutor</button>
+    <button class="nav-tab" onclick="showPage('planner')">Planner</button>
+    <button class="nav-tab" onclick="showPage('quiz')">Quiz</button>
+    <button class="nav-tab" onclick="showPage('flashcards')">Flashcards</button>
+    <button class="nav-tab" onclick="showPage('timer')">Timer</button>
+    <button class="nav-tab" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-tab" onclick="showPage('resources')">Resources</button>
+    <button class="nav-tab" onclick="showPage('notes')">Notes AI</button>
+    <button class="nav-tab" onclick="showPage('goals')">Goals</button>
+  </div>
+  <div class="nav-right">
+    <div class="streak-badge">🔥 <span id="streak-count">7</span> day streak</div>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ========== HOME ========== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-badge"><div class="dot"></div> Powered by Claude AI</div>
+    <h1>Learn Smarter,<br>Not Harder</h1>
+    <p>Your personalized AI study companion that adapts to your learning style, tracks your progress, and recommends exactly what you need to master any subject.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="showPage('ai-tutor')">🤖 Chat with AI Tutor</button>
+      <button class="btn-secondary" onclick="showPage('planner')">📅 Build My Study Plan</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hero-stat-val">50K+</div><div class="hero-stat-label">Students Learning</div></div>
+      <div><div class="hero-stat-val">98%</div><div class="hero-stat-label">Satisfaction Rate</div></div>
+      <div><div class="hero-stat-val">200+</div><div class="hero-stat-label">Subjects Covered</div></div>
+      <div><div class="hero-stat-val">3x</div><div class="hero-stat-label">Faster Learning</div></div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card" onclick="showPage('ai-tutor')">
+        <div class="feature-icon" style="background:rgba(45,212,191,0.15)">🤖</div>
+        <h3>AI Tutor Chat</h3>
+        <p>Ask anything, get instant expert explanations tailored to your level.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('planner')">
+        <div class="feature-icon" style="background:rgba(167,139,250,0.15)">📅</div>
+        <h3>Smart Planner</h3>
+        <p>AI builds a personalized study schedule around your exams and goals.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('quiz')">
+        <div class="feature-icon" style="background:rgba(251,191,36,0.15)">🎯</div>
+        <h3>AI Quiz Generator</h3>
+        <p>Auto-generated quizzes to test your knowledge on any topic.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('flashcards')">
+        <div class="feature-icon" style="background:rgba(251,113,133,0.15)">🃏</div>
+        <h3>Smart Flashcards</h3>
+        <p>Spaced repetition flashcards for maximum memory retention.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('notes')">
+        <div class="feature-icon" style="background:rgba(96,165,250,0.15)">📝</div>
+        <h3>Notes Summarizer</h3>
+        <p>Paste your notes and get AI-powered summaries and key points.</p>
+      </div>
+      <div class="feature-card" onclick="showPage('dashboard')">
+        <div class="feature-icon" style="background:rgba(52,211,153,0.15)">📊</div>
+        <h3>Progress Dashboard</h3>
+        <p>Visualize your study patterns, streaks, and performance over time.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== AI TUTOR ========== -->
+<div class="page" id="page-ai-tutor">
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">🤖 AI Study Tutor</h2>
+      <p class="section-sub">Ask any question — I'll explain concepts, solve problems, and help you understand.</p>
+    </div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div class="chat-container">
+        <div class="quick-topics">
+          <div class="quick-topic" onclick="sendQuickTopic('Explain Newton\'s laws of motion simply')">⚛️ Newton's Laws</div>
+          <div class="quick-topic" onclick="sendQuickTopic('Help me understand quadratic equations step by step')">📐 Quadratics</div>
+          <div class="quick-topic" onclick="sendQuickTopic('Explain the causes of World War 2')">📜 WW2 Causes</div>
+          <div class="quick-topic" onclick="sendQuickTopic('What is photosynthesis and how does it work?')">🌿 Photosynthesis</div>
+          <div class="quick-topic" onclick="sendQuickTopic('Explain Python lists vs tuples with examples')">💻 Python Lists</div>
+          <div class="quick-topic" onclick="sendQuickTopic('How does the human digestive system work?')">🫀 Digestion</div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg ai">
+            <div class="msg-avatar">🧠</div>
+            <div class="msg-bubble">Hi! I'm your AI study tutor. I can explain any concept, help solve problems, quiz you, or recommend what to study next. What would you like to learn today? 📚</div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chat-input" placeholder="Ask me anything about any subject..." rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+          <button class="chat-send" id="chat-send-btn" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PLANNER ========== -->
+<div class="page" id="page-planner">
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">📅 AI Study Planner</h2>
+      <p class="section-sub">Tell us about your goals and we'll create a personalized study schedule.</p>
+    </div>
+    <div class="card" id="planner-form-card">
+      <div class="planner-form">
+        <div class="form-group full">
+          <label class="form-label">What subjects do you need to study?</label>
+          <div class="tag-row" id="subject-tags">
+            <div class="tag" onclick="toggleTag(this)">Mathematics</div>
+            <div class="tag" onclick="toggleTag(this)">Physics</div>
+            <div class="tag" onclick="toggleTag(this)">Chemistry</div>
+            <div class="tag" onclick="toggleTag(this)">Biology</div>
+            <div class="tag" onclick="toggleTag(this)">History</div>
+            <div class="tag" onclick="toggleTag(this)">English</div>
+            <div class="tag" onclick="toggleTag(this)">Computer Science</div>
+            <div class="tag" onclick="toggleTag(this)">Economics</div>
+            <div class="tag" onclick="toggleTag(this)">Geography</div>
+            <div class="tag" onclick="toggleTag(this)">Psychology</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Exam / deadline date</label>
+          <input type="date" class="form-input" id="exam-date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Daily study hours available</label>
+          <select class="form-select" id="study-hours">
+            <option>1-2 hours</option>
+            <option selected>2-3 hours</option>
+            <option>3-4 hours</option>
+            <option>4-5 hours</option>
+            <option>5+ hours</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your current level</label>
+          <select class="form-select" id="level-select">
+            <option>Beginner</option>
+            <option selected>Intermediate</option>
+            <option>Advanced</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Learning style</label>
+          <select class="form-select" id="learning-style">
+            <option>Visual (diagrams, charts)</option>
+            <option selected>Reading/Writing</option>
+            <option>Auditory (listening)</option>
+            <option>Kinesthetic (practice)</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Any specific weaknesses or focus areas?</label>
+          <textarea class="form-textarea" id="weaknesses" placeholder="e.g. I struggle with calculus integration and organic chemistry reactions..."></textarea>
+        </div>
+      </div>
+      <div class="mt-24">
+        <button class="btn-primary" onclick="generatePlan()" id="plan-btn">✨ Generate My Study Plan</button>
+      </div>
+    </div>
+    <div class="card mt-16" id="plan-output" style="display:none">
+      <div class="flex-between" style="margin-bottom:16px">
+        <h3 style="font-size:1rem">📋 Your Personalized Study Plan</h3>
+        <button class="btn-secondary" style="padding:6px 14px;font-size:12px" onclick="generatePlan()">↺ Regenerate</button>
+      </div>
+      <div id="plan-content" style="font-size:14px;line-height:1.8;color:var(--text2)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== QUIZ ========== -->
+<div class="page" id="page-quiz">
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">🎯 AI Quiz Generator</h2>
+      <p class="section-sub">Test your knowledge with AI-generated questions on any topic.</p>
+    </div>
+    <div id="quiz-setup-panel" class="card">
+      <div class="planner-form">
+        <div class="form-group">
+          <label class="form-label">Topic</label>
+          <input class="form-input" id="quiz-topic" placeholder="e.g. Photosynthesis, World War 2..." value="The Solar System">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Difficulty</label>
+          <select class="form-select" id="quiz-difficulty">
+            <option>Easy</option>
+            <option selected>Medium</option>
+            <option>Hard</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Number of Questions</label>
+          <select class="form-select" id="quiz-count">
+            <option value="3">3 Questions</option>
+            <option value="5" selected>5 Questions</option>
+            <option value="8">8 Questions</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Question Type</label>
+          <select class="form-select" id="quiz-type">
+            <option>Multiple Choice</option>
+            <option>True/False</option>
+            <option>Mixed</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-24">
+        <button class="btn-primary" onclick="generateQuiz()" id="quiz-gen-btn">🎲 Generate Quiz</button>
+      </div>
+    </div>
+
+    <div id="quiz-panel" style="display:none">
+      <div class="quiz-progress">
+        <span id="quiz-q-label" style="font-size:13px;color:var(--text2)">Question 1 of 5</span>
+        <div class="progress-bar"><div class="progress-fill" id="quiz-progress-fill" style="width:20%"></div></div>
+        <span id="quiz-score-label" style="font-size:13px;color:var(--teal)">Score: 0</span>
+      </div>
+      <div class="quiz-card">
+        <div class="question-text" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div id="explanation-box" style="display:none;margin-top:16px;padding:14px;background:rgba(45,212,191,0.07);border:1px solid rgba(45,212,191,0.2);border-radius:10px;font-size:13px;color:var(--text2)"></div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:space-between">
+        <button class="btn-secondary" onclick="showPage('quiz')" style="padding:8px 18px;font-size:13px">← New Quiz</button>
+        <button class="btn-primary" id="next-btn" onclick="nextQuestion()" style="display:none;padding:8px 22px;font-size:13px">Next →</button>
+      </div>
+    </div>
+
+    <div id="quiz-result-panel" style="display:none" class="card">
+      <div style="text-align:center;padding:20px 0">
+        <div id="result-emoji" style="font-size:3.5rem;margin-bottom:12px"></div>
+        <h3 style="font-size:1.3rem;margin-bottom:6px" id="result-title"></h3>
+        <p style="color:var(--text2);font-size:14px" id="result-desc"></p>
+        <div style="font-size:2.5rem;font-family:'Syne',sans-serif;font-weight:800;color:var(--teal);margin:16px 0" id="result-score"></div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:8px">
+          <button class="btn-primary" onclick="generateQuiz()">Try Again</button>
+          <button class="btn-secondary" onclick="showPage('quiz')">New Topic</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== FLASHCARDS ========== -->
+<div class="page" id="page-flashcards">
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">🃏 Smart Flashcards</h2>
+      <p class="section-sub">Click a card to reveal the answer. Rate how well you knew it.</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="flex-between" style="margin-bottom:14px">
+        <div>
+          <select class="form-select" id="fc-subject" style="width:auto">
+            <option>Mathematics</option>
+            <option>Science</option>
+            <option>History</option>
+            <option>Programming</option>
+            <option>Languages</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="generateFlashcards()" id="fc-gen-btn" style="padding:8px 18px;font-size:13px">✨ Generate Cards</button>
+      </div>
+      <div style="display:flex;gap:10px;font-size:13px;color:var(--text2)">
+        <span>📦 <span id="fc-total">0</span> cards</span>
+        <span>✅ <span id="fc-known">0</span> known</span>
+        <span>🔄 <span id="fc-review">0</span> to review</span>
+      </div>
+    </div>
+    <div id="fc-area" style="display:none">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;text-align:center" id="fc-counter">Card 1 / 5</div>
+      <div class="flashcard-scene">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="flashcard-face front">
+            <div class="flashcard-label">QUESTION — click to reveal answer</div>
+            <div id="fc-front" style="font-size:1rem;font-weight:500"></div>
+          </div>
+          <div class="flashcard-face back">
+            <div class="flashcard-label">ANSWER</div>
+            <div id="fc-back" style="font-size:0.9rem;color:var(--teal2)"></div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-nav">
+        <button class="fc-btn didnt" onclick="rateCard(false)">✗ Didn't know</button>
+        <button class="fc-btn" onclick="flipCard()">Flip ↔</button>
+        <button class="fc-btn knew" onclick="rateCard(true)">✓ Knew it!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TIMER ========== -->
+<div class="page" id="page-timer">
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">⏱️ Focus Timer</h2>
+      <p class="section-sub">Pomodoro technique — focus in bursts, rest, and stay productive.</p>
+    </div>
+    <div class="card" style="max-width:440px;margin:0 auto">
+      <div class="timer-modes">
+        <button class="timer-mode active" onclick="setMode('pomodoro',25,this)">Pomodoro</button>
+        <button class="timer-mode" onclick="setMode('short',5,this)">Short Break</button>
+        <button class="timer-mode" onclick="setMode('long',15,this)">Long Break</button>
+        <button class="timer-mode" onclick="setMode('custom',0,this)">Custom</button>
+      </div>
+      <div class="timer-display">
+        <div class="timer-ring">
+          <svg class="timer-svg" width="200" height="200" viewBox="0 0 200 200">
+            <circle class="timer-circle-bg" cx="100" cy="100" r="88"/>
+            <circle class="timer-circle" id="timer-circle" cx="100" cy="100" r="88"
+              stroke="url(#timerGrad)" stroke-dasharray="553" stroke-dashoffset="0"/>
+            <defs>
+              <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2dd4bf"/>
+                <stop offset="100%" stop-color="#a78bfa"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="timer-text">
+            <div class="timer-time" id="timer-display">25:00</div>
+            <div class="timer-label" id="timer-mode-label">Focus Time</div>
+          </div>
+        </div>
+      </div>
+      <div id="custom-input-row" style="display:none;text-align:center;margin-bottom:16px">
+        <input type="number" class="form-input" id="custom-minutes" placeholder="Minutes" min="1" max="120" value="30" style="width:120px;text-align:center">
+        <button class="btn-secondary" onclick="applyCustom()" style="margin-left:8px;padding:9px 16px;font-size:13px">Set</button>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn start" id="timer-start-btn" onclick="toggleTimer()">▶ Start</button>
+        <button class="timer-btn reset" onclick="resetTimer()">↺ Reset</button>
+      </div>
+      <div class="divider"></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">
+        <div>
+          <div style="font-size:1.4rem;font-weight:700;font-family:'Syne',sans-serif;color:var(--teal)" id="pomodoros-done">0</div>
+          <div style="font-size:11px;color:var(--text3)">Sessions done</div>
+        </div>
+        <div>
+          <div style="font-size:1.4rem;font-weight:700;font-family:'Syne',sans-serif;color:var(--purple)" id="focus-minutes">0</div>
+          <div style="font-size:11px;color:var(--text3)">Focus minutes</div>
+        </div>
+        <div>
+          <div style="font-size:1.4rem;font-weight:700;font-family:'Syne',sans-serif;color:var(--amber)" id="breaks-taken">0</div>
+          <div style="font-size:11px;color:var(--text3)">Breaks taken</div>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-16" style="max-width:440px;margin:16px auto 0">
+      <h3 style="font-size:13px;font-weight:600;margin-bottom:12px">📌 What are you focusing on?</h3>
+      <input class="form-input" id="focus-task" placeholder="e.g. Chapter 5 - Thermodynamics..." style="width:100%;margin-bottom:10px">
+      <button class="btn-secondary" style="font-size:13px;padding:7px 16px" onclick="logFocusTask()">Log Task</button>
+      <div id="focus-log" style="margin-top:14px;display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DASHBOARD ========== -->
+<div class="page" id="page-dashboard">
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">📊 Learning Dashboard</h2>
+      <p class="section-sub">Track your progress, streaks, and performance across all subjects.</p>
+    </div>
+    <div class="dashboard-grid">
+      <div class="stat-card">
+        <div class="stat-label">Study Hours (Week)</div>
+        <div class="stat-value text-teal">18.5</div>
+        <div class="stat-change up">↑ 12% vs last week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Quiz Accuracy</div>
+        <div class="stat-value text-purple">84%</div>
+        <div class="stat-change up">↑ 6% improvement</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Current Streak</div>
+        <div class="stat-value text-amber">7 🔥</div>
+        <div class="stat-change up">Personal best!</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cards Mastered</div>
+        <div class="stat-value" style="color:var(--green)">142</div>
+        <div class="stat-change up">↑ 23 this week</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:16px">📈 Subject Performance</h3>
+        <div class="subject-list">
+          <div class="subject-row">
+            <span class="subject-name">Mathematics</span>
+            <div class="subject-bar"><div class="subject-fill" style="width:78%;background:linear-gradient(90deg,var(--teal),var(--teal2))"></div></div>
+            <span class="subject-pct">78%</span>
+          </div>
+          <div class="subject-row">
+            <span class="subject-name">Physics</span>
+            <div class="subject-bar"><div class="subject-fill" style="width:65%;background:linear-gradient(90deg,var(--purple),var(--purple2))"></div></div>
+            <span class="subject-pct">65%</span>
+          </div>
+          <div class="subject-row">
+            <span class="subject-name">Chemistry</span>
+            <div class="subject-bar"><div class="subject-fill" style="width:52%;background:linear-gradient(90deg,var(--rose),#fda4af)"></div></div>
+            <span class="subject-pct">52%</span>
+          </div>
+          <div class="subject-row">
+            <span class="subject-name">Biology</span>
+            <div class="subject-bar"><div class="subject-fill" style="width:88%;background:linear-gradient(90deg,var(--green),#6ee7b7)"></div></div>
+            <span class="subject-pct">88%</span>
+          </div>
+          <div class="subject-row">
+            <span class="subject-name">History</span>
+            <div class="subject-bar"><div class="subject-fill" style="width:71%;background:linear-gradient(90deg,var(--amber),#fcd34d)"></div></div>
+            <span class="subject-pct">71%</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:16px">🗓️ Study Streak (Last 28 days)</h3>
+        <div class="streak-grid" id="streak-grid"></div>
+        <div class="divider"></div>
+        <div style="font-size:12px;color:var(--text2)">
+          <p>🔥 Current streak: <strong style="color:var(--amber)">7 days</strong></p>
+          <p style="margin-top:4px">🏆 Best streak: <strong style="color:var(--teal)">14 days</strong></p>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <h3 style="font-size:13px;font-weight:600;margin-bottom:16px">💡 AI Recommendations for You</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+        <div style="background:rgba(251,113,133,0.07);border:1px solid rgba(251,113,133,0.2);border-radius:10px;padding:14px">
+          <div style="font-size:11px;color:var(--rose);font-weight:600;margin-bottom:6px">⚠️ NEEDS ATTENTION</div>
+          <div style="font-size:13px;font-weight:500">Chemistry — Organic Reactions</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px">Only 52% accuracy. Spend 45 min reviewing reaction mechanisms.</div>
+        </div>
+        <div style="background:rgba(45,212,191,0.07);border:1px solid rgba(45,212,191,0.2);border-radius:10px;padding:14px">
+          <div style="font-size:11px;color:var(--teal);font-weight:600;margin-bottom:6px">✅ DOING GREAT</div>
+          <div style="font-size:13px;font-weight:500">Biology — Genetics</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px">88% accuracy! You're ready to tackle more advanced topics.</div>
+        </div>
+        <div style="background:rgba(167,139,250,0.07);border:1px solid rgba(167,139,250,0.2);border-radius:10px;padding:14px">
+          <div style="font-size:11px;color:var(--purple);font-weight:600;margin-bottom:6px">📅 SUGGESTED TODAY</div>
+          <div style="font-size:13px;font-weight:500">Physics — Thermodynamics</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px">Based on your schedule, focus on laws of thermodynamics today.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== RESOURCES ========== -->
+<div class="page" id="page-resources">
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">📚 Resource Library</h2>
+      <p class="section-sub">AI-curated study materials, videos, and practice problems for every subject.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+      <button class="tag selected" onclick="filterResources('all',this)">All</button>
+      <button class="tag" onclick="filterResources('video',this)">📹 Videos</button>
+      <button class="tag" onclick="filterResources('article',this)">📄 Articles</button>
+      <button class="tag" onclick="filterResources('practice',this)">✏️ Practice</button>
+      <button class="tag" onclick="filterResources('cheatsheet',this)">📋 Cheat Sheets</button>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;gap:10px;align-items:center">
+        <input class="form-input" id="resource-search" placeholder="Search resources by topic..." style="flex:1">
+        <button class="btn-primary" onclick="searchResources()" style="padding:10px 18px;font-size:13px">🔍 AI Find</button>
+      </div>
+    </div>
+    <div class="resources-grid" id="resources-grid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ========== NOTES AI ========== -->
+<div class="page" id="page-notes">
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">📝 AI Notes Summarizer</h2>
+      <p class="section-sub">Paste your notes and get instant summaries, key points, and study questions.</p>
+    </div>
+    <div class="card">
+      <label class="form-label" style="display:block;margin-bottom:8px">Paste your notes below:</label>
+      <textarea class="notes-input" id="notes-input" placeholder="Paste your lecture notes, textbook excerpts, or any study material here...&#10;&#10;Example: The mitochondria is the powerhouse of the cell. It produces ATP through cellular respiration..."></textarea>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn-primary" onclick="summarizeNotes('summary')">📋 Summarize</button>
+        <button class="btn-secondary" onclick="summarizeNotes('keypoints')">🔑 Key Points</button>
+        <button class="btn-secondary" onclick="summarizeNotes('questions')">❓ Generate Questions</button>
+        <button class="btn-secondary" onclick="summarizeNotes('mindmap')">🗺️ Mind Map Outline</button>
+      </div>
+    </div>
+    <div class="summary-output" id="summary-output">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <span id="output-icon" style="font-size:18px"></span>
+        <h3 id="output-title" style="font-size:14px;font-weight:600"></h3>
+      </div>
+      <div id="summary-content" style="font-size:14px;line-height:1.8;color:var(--text2)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== GOALS ========== -->
+<div class="page" id="page-goals">
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">🎯 Study Goals</h2>
+      <p class="section-sub">Set and track your learning objectives with AI-powered milestone guidance.</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="font-size:13px;font-weight:600;margin-bottom:14px">➕ Add New Goal</h3>
+      <div class="planner-form" style="grid-template-columns:1fr 1fr auto">
+        <input class="form-input" id="new-goal" placeholder="e.g. Complete Calculus Chapter 3...">
+        <input type="date" class="form-input" id="goal-deadline">
+        <button class="btn-primary" onclick="addGoal()" style="padding:10px 16px">Add</button>
+      </div>
+    </div>
+    <div class="goals-list" id="goals-list">
+      <!-- Populated by JS -->
+    </div>
+    <div class="card mt-16">
+      <h3 style="font-size:13px;font-weight:600;margin-bottom:14px">🤖 AI Goal Recommendations</h3>
+      <div id="goal-ai-suggestions" style="display:flex;flex-direction:column;gap:10px"></div>
+      <button class="btn-secondary" onclick="getGoalSuggestions()" id="goal-suggest-btn" style="margin-top:12px;font-size:13px;padding:8px 16px">✨ Get AI Suggestions</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+let currentPage = 'home';
+let timerInterval = null;
+let timerRunning = false;
+let timerSeconds = 25 * 60;
+let timerTotal = 25 * 60;
+let timerMode = 'pomodoro';
+let pomodorosDone = 0;
+let focusMinutes = 0;
+let breaksTaken = 0;
+let quizQuestions = [];
+let currentQ = 0;
+let quizScore = 0;
+let flashcards = [];
+let currentFC = 0;
+let fcKnown = 0;
+let fcReview = 0;
+let isFlipped = false;
+let goals = [
+  { id: 1, title: 'Complete Calculus Chapter 5 exercises', deadline: '2025-06-15', progress: 65, done: false },
+  { id: 2, title: 'Read all History WW2 chapters', deadline: '2025-06-20', progress: 40, done: false },
+  { id: 3, title: 'Memorize Periodic Table elements 1-50', deadline: '2025-06-10', progress: 90, done: false },
+];
+let focusLog = [];
+
+const API_URL = 'https://api.anthropic.com/v1/messages';
+
+async function callClaude(prompt, systemPrompt = '') {
+  const messages = [{ role: 'user', content: prompt }];
+  const body = {
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 1000,
+    messages
+  };
+  if (systemPrompt) body.system = systemPrompt;
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.content.map(c => c.text || '').join('');
+}
+
+// ============ NAVIGATION ============
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const pageMap = { home: 0, 'ai-tutor': 1, planner: 2, quiz: 3, flashcards: 4, timer: 5, dashboard: 6, resources: 7, notes: 8, goals: 9 };
+  if (pageMap[page] !== undefined) tabs[pageMap[page]]?.classList.add('active');
+  currentPage = page;
+  if (page === 'dashboard') buildStreakGrid();
+  if (page === 'resources') renderResources();
+  if (page === 'goals') renderGoals();
+  window.scrollTo(0, 0);
+}
+
+// ============ TOAST ============
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ============ AI CHAT ============
+let chatHistory = [];
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  addChatMsg('user', msg);
+  const btn = document.getElementById('chat-send-btn');
+  btn.disabled = true;
+  const typingId = addTypingIndicator();
+  try {
+    chatHistory.push({ role: 'user', content: msg });
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are StudyMind AI, an expert educational tutor. Explain concepts clearly at the appropriate level, use examples, emojis to make learning fun. Format with newlines for readability. Be encouraging and supportive.',
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    removeTypingIndicator(typingId);
+    const reply = data.content.map(c => c.text || '').join('');
+    chatHistory.push({ role: 'assistant', content: reply });
+    addChatMsg('ai', reply);
+  } catch (e) {
+    removeTypingIndicator(typingId);
+    addChatMsg('ai', '⚠️ Connection error. Please check your network and try again.');
+  }
+  btn.disabled = false;
+}
+
+function sendQuickTopic(topic) {
+  document.getElementById('chat-input').value = topic;
+  sendMessage();
+}
+
+function addChatMsg(role, text) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = `
+    <div class="msg-avatar">${role === 'ai' ? '🧠' : '👤'}</div>
+    <div class="msg-bubble">${text.replace(/\n/g, '<br>')}</div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div.id = 'msg-' + Date.now();
+}
+
+function addTypingIndicator() {
+  const container = document.getElementById('chat-messages');
+  const id = 'typing-' + Date.now();
+  const div = document.createElement('div');
+  div.id = id; div.className = 'msg ai';
+  div.innerHTML = `<div class="msg-avatar">🧠</div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return id;
+}
+
+function removeTypingIndicator(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+// ============ STUDY PLANNER ============
+function toggleTag(el) { el.classList.toggle('selected'); }
+
+async function generatePlan() {
+  const selected = [...document.querySelectorAll('#subject-tags .tag.selected')].map(t => t.textContent);
+  const date = document.getElementById('exam-date').value;
+  const hours = document.getElementById('study-hours').value;
+  const level = document.getElementById('level-select').value;
+  const style = document.getElementById('learning-style').value;
+  const weaknesses = document.getElementById('weaknesses').value;
+  const btn = document.getElementById('plan-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span> Generating...';
+  const prompt = `Create a detailed weekly study plan for a student with these details:
+Subjects: ${selected.length ? selected.join(', ') : 'General'}
+Exam date: ${date || 'in 4 weeks'}
+Daily hours: ${hours}
+Level: ${level}
+Learning style: ${style}
+Weaknesses: ${weaknesses || 'None specified'}
+
+Format it as a structured weekly plan with specific daily tasks, time allocations, study techniques, and tips. Use emojis and make it motivating.`;
+  try {
+    const plan = await callClaude(prompt, 'You are an expert educational planner. Create detailed, practical, personalized study plans.');
+    document.getElementById('plan-output').style.display = 'block';
+    document.getElementById('plan-content').innerHTML = plan.replace(/\n/g, '<br>');
+    showToast('✅ Study plan generated!');
+  } catch (e) {
+    showToast('⚠️ Error generating plan. Try again.');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '✨ Generate My Study Plan';
+}
+
+// ============ QUIZ ============
+async function generateQuiz() {
+  const topic = document.getElementById('quiz-topic').value || 'General Knowledge';
+  const diff = document.getElementById('quiz-difficulty').value;
+  const count = document.getElementById('quiz-count').value;
+  const type = document.getElementById('quiz-type').value;
+  const btn = document.getElementById('quiz-gen-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span> Generating...';
+  document.getElementById('quiz-setup-panel').style.display = 'block';
+  document.getElementById('quiz-panel').style.display = 'none';
+  document.getElementById('quiz-result-panel').style.display = 'none';
+  try {
+    const prompt = `Generate ${count} ${diff} ${type} quiz questions about "${topic}". Return ONLY valid JSON array like:
+[{"q":"Question text","opts":["A","B","C","D"],"ans":0,"exp":"Brief explanation why A is correct"}]
+For True/False, opts should be ["True","False"]. ans is the index (0-based) of correct option. No markdown, just pure JSON.`;
+    const raw = await callClaude(prompt, 'You are a quiz generator. Return only valid JSON arrays, nothing else.');
+    const clean = raw.replace(/```json|```/g, '').trim();
+    quizQuestions = JSON.parse(clean);
+    currentQ = 0; quizScore = 0;
+    document.getElementById('quiz-setup-panel').style.display = 'none';
+    document.getElementById('quiz-panel').style.display = 'block';
+    showQuestion();
+  } catch (e) {
+    showToast('⚠️ Error generating quiz. Try again.');
+    document.getElementById('quiz-setup-panel').style.display = 'block';
+  }
+  btn.disabled = false;
+  btn.innerHTML = '🎲 Generate Quiz';
+}
+
+function showQuestion() {
+  const q = quizQuestions[currentQ];
+  if (!q) return showQuizResult();
+  document.getElementById('quiz-q-label').textContent = `Question ${currentQ+1} of ${quizQuestions.length}`;
+  document.getElementById('quiz-progress-fill').style.width = `${((currentQ+1)/quizQuestions.length)*100}%`;
+  document.getElementById('quiz-score-label').textContent = `Score: ${quizScore}`;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('explanation-box').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  const opts = document.getElementById('options-container');
+  opts.innerHTML = q.opts.map((o, i) => `
+    <div class="option" onclick="answerQ(${i})" id="opt-${i}">
+      <div class="option-letter">${String.fromCharCode(65+i)}</div>
+      <span>${o}</span>
+    </div>`).join('');
+}
+
+function answerQ(idx) {
+  const q = quizQuestions[currentQ];
+  document.querySelectorAll('.option').forEach(o => o.style.pointerEvents = 'none');
+  document.getElementById(`opt-${idx}`).classList.add(idx === q.ans ? 'correct' : 'wrong');
+  if (idx !== q.ans) document.getElementById(`opt-${q.ans}`).classList.add('correct');
+  if (idx === q.ans) quizScore++;
+  const expl = document.getElementById('explanation-box');
+  expl.style.display = 'block';
+  expl.innerHTML = `<strong>💡 Explanation:</strong> ${q.exp}`;
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= quizQuestions.length) { showQuizResult(); return; }
+  showQuestion();
+}
+
+function showQuizResult() {
+  document.getElementById('quiz-panel').style.display = 'none';
+  document.getElementById('quiz-result-panel').style.display = 'block';
+  const pct = Math.round((quizScore / quizQuestions.length) * 100);
+  const emojis = ['😔', '🤔', '😊', '🌟', '🏆'];
+  const ei = Math.floor(pct / 25);
+  document.getElementById('result-emoji').textContent = emojis[Math.min(ei, 4)];
+  document.getElementById('result-title').textContent = pct >= 80 ? 'Excellent Work!' : pct >= 60 ? 'Good Effort!' : 'Keep Practicing!';
+  document.getElementById('result-desc').textContent = pct >= 80 ? 'You have strong understanding of this topic.' : 'Review the topics you got wrong and try again.';
+  document.getElementById('result-score').textContent = `${quizScore} / ${quizQuestions.length}`;
+  document.getElementById('quiz-setup-panel').style.display = 'block';
+}
+
+// ============ FLASHCARDS ============
+async function generateFlashcards() {
+  const subject = document.getElementById('fc-subject').value;
+  const btn = document.getElementById('fc-gen-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span> Generating...';
+  try {
+    const prompt = `Generate 8 flashcards for "${subject}". Return ONLY valid JSON array:
+[{"q":"Question or term","a":"Answer or definition"}]
+Make questions clear and answers concise. Pure JSON only.`;
+    const raw = await callClaude(prompt, 'You are a flashcard creator. Return only valid JSON arrays.');
+    flashcards = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    currentFC = 0; fcKnown = 0; fcReview = 0; isFlipped = false;
+    document.getElementById('fc-area').style.display = 'block';
+    document.getElementById('fc-total').textContent = flashcards.length;
+    document.getElementById('fc-known').textContent = 0;
+    document.getElementById('fc-review').textContent = 0;
+    showFlashcard();
+    showToast('✅ Flashcards ready!');
+  } catch (e) { showToast('⚠️ Error. Try again.'); }
+  btn.disabled = false;
+  btn.innerHTML = '✨ Generate Cards';
+}
+
+function showFlashcard() {
+  if (currentFC >= flashcards.length) {
+    showToast(`🎉 Done! Knew: ${fcKnown}, Review: ${fcReview}`);
+    currentFC = 0; fcKnown = 0; fcReview = 0;
+  }
+  const fc = flashcards[currentFC];
+  document.getElementById('fc-front').textContent = fc.q;
+  document.getElementById('fc-back').textContent = fc.a;
+  document.getElementById('fc-counter').textContent = `Card ${currentFC + 1} / ${flashcards.length}`;
+  document.getElementById('flashcard').classList.remove('flipped');
+  isFlipped = false;
+}
+
+function flipCard() {
+  document.getElementById('flashcard').classList.toggle('flipped');
+  isFlipped = !isFlipped;
+}
+
+function rateCard(knew) {
+  if (knew) { fcKnown++; document.getElementById('fc-known').textContent = fcKnown; }
+  else { fcReview++; document.getElementById('fc-review').textContent = fcReview; }
+  currentFC++;
+  if (currentFC < flashcards.length) showFlashcard();
+  else {
+    showToast(`🎉 Session complete! Knew: ${fcKnown} | Review: ${fcReview}`);
+    currentFC = 0; fcKnown = 0; fcReview = 0;
+    showFlashcard();
+  }
+}
+
+// ============ TIMER ============
+function setMode(mode, mins, btn) {
+  timerMode = mode;
+  document.querySelectorAll('.timer-mode').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (mode === 'custom') {
+    document.getElementById('custom-input-row').style.display = 'block';
+  } else {
+    document.getElementById('custom-input-row').style.display = 'none';
+    timerSeconds = mins * 60; timerTotal = mins * 60;
+    document.getElementById('timer-mode-label').textContent = mode === 'pomodoro' ? 'Focus Time' : mode === 'short' ? 'Short Break' : 'Long Break';
+    resetTimer();
+  }
+}
+
+function applyCustom() {
+  const mins = parseInt(document.getElementById('custom-minutes').value) || 30;
+  timerSeconds = mins * 60; timerTotal = mins * 60;
+  document.getElementById('timer-mode-label').textContent = 'Custom Focus';
+  resetTimer();
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval); timerRunning = false;
+    document.getElementById('timer-start-btn').textContent = '▶ Resume';
+  } else {
+    timerRunning = true;
+    document.getElementById('timer-start-btn').textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      updateTimerDisplay();
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval); timerRunning = false;
+        if (timerMode === 'pomodoro') { pomodorosDone++; focusMinutes += Math.round(timerTotal / 60); document.getElementById('pomodoros-done').textContent = pomodorosDone; document.getElementById('focus-minutes').textContent = focusMinutes; }
+        else { breaksTaken++; document.getElementById('breaks-taken').textContent = breaksTaken; }
+        document.getElementById('timer-start-btn').textContent = '▶ Start';
+        showToast(timerMode === 'pomodoro' ? '🎉 Focus session complete! Take a break.' : '⏰ Break over! Back to work.');
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval); timerRunning = false;
+  document.getElementById('timer-start-btn').textContent = '▶ Start';
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+  const s = String(timerSeconds % 60).padStart(2, '0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+  const pct = timerSeconds / timerTotal;
+  const circumference = 2 * Math.PI * 88;
+  document.getElementById('timer-circle').style.strokeDashoffset = circumference * (1 - pct);
+}
+
+function logFocusTask() {
+  const task = document.getElementById('focus-task').value.trim();
+  if (!task) return;
+  focusLog.unshift({ task, time: new Date().toLocaleTimeString() });
+  document.getElementById('focus-task').value = '';
+  const log = document.getElementById('focus-log');
+  log.innerHTML = focusLog.slice(0,5).map(l => `
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:12px;color:var(--text3)">${l.time}</span>
+      <span style="font-size:13px">${l.task}</span>
+    </div>`).join('');
+  showToast('✅ Task logged!');
+}
+
+// ============ DASHBOARD ============
+function buildStreakGrid() {
+  const grid = document.getElementById('streak-grid');
+  const done = [1,2,3,5,6,7,8,9,11,12,14,15,16,17,19,20,21,22,26,27,28];
+  const today = 28;
+  grid.innerHTML = Array.from({length:28}, (_,i) => {
+    const day = i + 1;
+    const cls = day === today ? 'today' : done.includes(day) ? 'done' : 'missed';
+    return `<div class="streak-day ${cls}">${day}</div>`;
+  }).join('');
+}
+
+// ============ RESOURCES ============
+const resourceData = [
+  { type: 'video', color: 'var(--rose)', bg: 'rgba(251,113,133,0.1)', title: 'Khan Academy: Calculus', desc: 'Free calculus video lectures from basics to advanced', subject: 'Math' },
+  { type: 'article', color: 'var(--blue)', bg: 'rgba(96,165,250,0.1)', title: 'Physics Explained Simply', desc: 'Comprehensive physics concepts with visual aids', subject: 'Physics' },
+  { type: 'practice', color: 'var(--green)', bg: 'rgba(52,211,153,0.1)', title: 'Chemistry Problem Sets', desc: '500+ practice problems with solutions', subject: 'Chemistry' },
+  { type: 'cheatsheet', color: 'var(--amber)', bg: 'rgba(251,191,36,0.1)', title: 'Biology Quick Reference', desc: 'Key diagrams and definitions for all biology topics', subject: 'Biology' },
+  { type: 'video', color: 'var(--rose)', bg: 'rgba(251,113,133,0.1)', title: 'History: World Wars', desc: 'Documentary-style video series on modern history', subject: 'History' },
+  { type: 'article', color: 'var(--blue)', bg: 'rgba(96,165,250,0.1)', title: 'English Literature Guide', desc: 'Analysis templates and essay writing techniques', subject: 'English' },
+  { type: 'practice', color: 'var(--green)', bg: 'rgba(52,211,153,0.1)', title: 'Python Programming Exercises', desc: '200 coding challenges from beginner to expert', subject: 'CS' },
+  { type: 'cheatsheet', color: 'var(--amber)', bg: 'rgba(251,191,36,0.1)', title: 'Math Formula Sheet', desc: 'All essential formulas from algebra to calculus', subject: 'Math' },
+];
+
+function renderResources(filter = 'all') {
+  const grid = document.getElementById('resources-grid');
+  const filtered = filter === 'all' ? resourceData : resourceData.filter(r => r.type === filter);
+  grid.innerHTML = filtered.map(r => `
+    <div class="resource-card" onclick="showToast('📖 Opening ${r.title}...')">
+      <span class="resource-type" style="color:${r.color};background:${r.bg}">${r.type.toUpperCase()}</span>
+      <h4>${r.title}</h4>
+      <p>${r.desc}</p>
+      <div style="margin-top:10px">
+        <span class="chip">${r.subject}</span>
+      </div>
+    </div>`).join('');
+}
+
+function filterResources(type, btn) {
+  document.querySelectorAll('.page#page-resources .tag').forEach(t => t.classList.remove('selected'));
+  btn.classList.add('selected');
+  renderResources(type);
+}
+
+async function searchResources() {
+  const q = document.getElementById('resource-search').value.trim();
+  if (!q) return;
+  showToast('🔍 Searching AI resources...');
+  try {
+    const prompt = `Suggest 4 specific online study resources for "${q}". Return JSON array: [{"type":"video|article|practice|cheatsheet","title":"Resource name","desc":"Brief description","subject":"Subject area"}]. Pure JSON only.`;
+    const raw = await callClaude(prompt, 'Return only JSON arrays for study resources.');
+    const resources = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    const colors = { video: ['var(--rose)', 'rgba(251,113,133,0.1)'], article: ['var(--blue)', 'rgba(96,165,250,0.1)'], practice: ['var(--green)', 'rgba(52,211,153,0.1)'], cheatsheet: ['var(--amber)', 'rgba(251,191,36,0.1)'] };
+    const grid = document.getElementById('resources-grid');
+    grid.innerHTML = resources.map(r => {
+      const [c, bg] = colors[r.type] || colors.article;
+      return `<div class="resource-card"><span class="resource-type" style="color:${c};background:${bg}">${r.type.toUpperCase()}</span><h4>${r.title}</h4><p>${r.desc}</p><div style="margin-top:10px"><span class="chip">${r.subject}</span></div></div>`;
+    }).join('');
+    showToast('✅ AI resources found!');
+  } catch (e) { showToast('⚠️ Search failed. Try again.'); }
+}
+
+// ============ NOTES AI ============
+async function summarizeNotes(type) {
+  const notes = document.getElementById('notes-input').value.trim();
+  if (!notes) { showToast('⚠️ Please paste your notes first.'); return; }
+  const prompts = {
+    summary: 'Provide a clear, concise summary of these notes in 3-5 paragraphs, highlighting the most important concepts.',
+    keypoints: 'Extract and list the key points from these notes as numbered bullet points with brief explanations.',
+    questions: 'Generate 8 study questions from these notes that test understanding of the main concepts.',
+    mindmap: 'Create a mind map outline showing the main topic, subtopics, and key details in a hierarchical text format.'
+  };
+  const icons = { summary: '📋', keypoints: '🔑', questions: '❓', mindmap: '🗺️' };
+  const titles = { summary: 'Summary', keypoints: 'Key Points', questions: 'Study Questions', mindmap: 'Mind Map Outline' };
+  const output = document.getElementById('summary-output');
+  const content = document.getElementById('summary-content');
+  output.classList.add('visible');
+  content.innerHTML = '<span class="loading-spinner"></span> Analyzing your notes...';
+  document.getElementById('output-icon').textContent = icons[type];
+  document.getElementById('output-title').textContent = titles[type];
+  try {
+    const result = await callClaude(`${prompts[type]}\n\nNOTES:\n${notes}`, 'You are an expert study assistant. Be clear, organized, and educational.');
+    content.innerHTML = result.replace(/\n/g, '<br>');
+  } catch (e) { content.innerHTML = '⚠️ Error processing notes. Please try again.'; }
+}
+
+// ============ GOALS ============
+function renderGoals() {
+  const list = document.getElementById('goals-list');
+  list.innerHTML = goals.map(g => `
+    <div class="goal-item">
+      <div class="goal-check ${g.done ? 'done' : ''}" onclick="toggleGoal(${g.id})">${g.done ? '✓' : ''}</div>
+      <div class="goal-info">
+        <div class="goal-title" style="${g.done ? 'text-decoration:line-through;color:var(--text3)' : ''}">${g.title}</div>
+        <div class="goal-deadline">Due: ${g.deadline}</div>
+        <div class="goal-progress-wrap"><div class="goal-progress" style="width:${g.progress}%"></div></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">${g.progress}% complete</div>
+      </div>
+      <button onclick="removeGoal(${g.id})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:4px">✕</button>
+    </div>`).join('');
+}
+
+function addGoal() {
+  const title = document.getElementById('new-goal').value.trim();
+  const deadline = document.getElementById('goal-deadline').value;
+  if (!title) return showToast('⚠️ Enter a goal title.');
+  goals.unshift({ id: Date.now(), title, deadline: deadline || 'No deadline', progress: 0, done: false });
+  document.getElementById('new-goal').value = '';
+  renderGoals();
+  showToast('✅ Goal added!');
+}
+
+function toggleGoal(id) {
+  const g = goals.find(g => g.id === id);
+  if (g) { g.done = !g.done; g.progress = g.done ? 100 : g.progress; renderGoals(); }
+}
+
+function removeGoal(id) {
+  goals = goals.filter(g => g.id !== id);
+  renderGoals();
+  showToast('🗑️ Goal removed.');
+}
+
+async function getGoalSuggestions() {
+  const btn = document.getElementById('goal-suggest-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span> Getting suggestions...';
+  try {
+    const prompt = 'Suggest 4 specific, measurable study goals for a high school student. JSON array: [{"title":"Goal text","deadline":"YYYY-MM-DD","why":"Why this goal matters"}]. Make deadlines within the next 30 days from today. Pure JSON only.';
+    const raw = await callClaude(prompt, 'Return only JSON arrays for study goals.');
+    const suggestions = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    const container = document.getElementById('goal-ai-suggestions');
+    container.innerHTML = suggestions.map(s => `
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;gap:12px;align-items:flex-start">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:500">${s.title}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">Due: ${s.deadline} — ${s.why}</div>
+        </div>
+        <button onclick="addSuggestedGoal('${s.title.replace(/'/g,"\\'")}','${s.deadline}')" style="background:rgba(45,212,191,0.1);border:1px solid rgba(45,212,191,0.25);color:var(--teal);border-radius:20px;padding:5px 12px;font-size:11px;cursor:pointer">+ Add</button>
+      </div>`).join('');
+    showToast('✅ AI suggestions ready!');
+  } catch (e) { showToast('⚠️ Error. Try again.'); }
+  btn.disabled = false;
+  btn.innerHTML = '✨ Get AI Suggestions';
+}
+
+function addSuggestedGoal(title, deadline) {
+  goals.unshift({ id: Date.now(), title, deadline, progress: 0, done: false });
+  renderGoals();
+  showToast('✅ Goal added from AI suggestions!');
+}
+
+// ============ INIT ============
+updateTimerDisplay();
+renderResources();
+</script>
+</body>
+</html>
